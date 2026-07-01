@@ -20,11 +20,6 @@ namespace Energia_pura {
         cout << " Continuar? (Si/No): ";
         cin >> proceso_anticipatorio;
 
-        if (proceso_anticipatorio == "No" || proceso_anticipatorio == "no") {
-            cout << "Transferencia de energia cancelada.\n";
-            return;
-        }
-
         if (proceso_anticipatorio == "Si" || proceso_anticipatorio == "si") {
 
             // carga de batería
@@ -50,24 +45,28 @@ namespace Energia_pura {
         motor = bateria;
         this_thread::sleep_for(chrono::seconds(5));
         bateria -= motor;
-        cout << "Motor recargado exitosamente.\n";
+        cout << "Motor recargado al 100" << "%" << " exitosamente.\n";
 
     }
 
     void sistema_en_marcha() {
         cout << "///////// SISTEMA AUTOMOTRIZ EN MARCHA ///////////\n";
+        cout << "Iniciando programa...";
 
         while (sistema_automotriz < motor) {
-            sistema_automotriz += 1;
-            motor -= 1;
-            cout <<"Iniciando programa...\r" << flush;
+            sistema_automotriz += 10;
+            motor -= 10;
+            cout <<"Motor:" << motor << "\r" << flush;
+            this_thread::sleep_for(chrono::milliseconds(50));
         }
-        cout << "Programa terminado";
+        cout << "\nPrograma terminado.\n";
     }  
     
     void enMarcha() {
 
-        for (int i = 0; i < sistema_automotriz; ++i) {
+        cout << "///////// MONITOREO DEL SISTEMA AUTOMOTRIZ ///////////\n";
+
+        while (0 < sistema_automotriz) {
             sistema_automotriz = motor + 0;
             motor = sistema_automotriz - 1;
 
@@ -76,15 +75,18 @@ namespace Energia_pura {
                 cout << "Combustible bajo. Por favor, recargue el motor.\n";
                 break;
             case 100:
-                cout << "Advertencia: Nivel de combustible crítico.\n";
+                cout << "Advertencia: Nivel de combustible critico.\n";
                 break;
             case 50:
                 cout << "Apagando el motor por falta de combustible.\n";
                 break;
-            case 0:
-                cout << "El motor se ha apagado completamente.\n";
-                break;
             }
+            cout << "Energia restante:" << motor << "\r" << flush;
+            this_thread::sleep_for(chrono::milliseconds(30));
+
+            if (motor == 0) {
+                cout << "\nEl sistema automotriz se ha detenido por falta de energia.\n";
+                break;}
         }
     }
 
@@ -94,7 +96,13 @@ namespace Energia_pura {
         
 // ---------- MAIN (idéntico al tuyo) ----------
 int main() {
+    Energia_pura::transferir_energia();
+    if (Energia_pura::proceso_anticipatorio == "No" || Energia_pura::proceso_anticipatorio == "no") {
+        return 0;
+    }
+    Energia_pura::activar_motor();
+    Energia_pura::sistema_en_marcha();
     Energia_pura::enMarcha();
-    std::cout << "PROCESO COMPLETADO. SISTEMA EN MARCHA.\n";
+    std::cout << "PROCESO COMPLETADO.\n";
     return 0;
 }
